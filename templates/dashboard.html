@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Incident Response Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f6f8;
+        }
+        h1 {
+            color: #222;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .cards {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            min-width: 180px;
+            flex: 1;
+        }
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: #444;
+            font-size: 18px;
+        }
+        .card p {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        button {
+            padding: 10px 20px;
+            background: #0078d7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        .reset-btn {
+            background: #d9534f;
+        }
+        .syn-btn {
+            background: #f0ad4e;
+        }
+        input {
+            padding: 10px;
+            width: 250px;
+            margin-right: 10px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .button-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .form-inline {
+            display: inline-block;
+        }
+        .severity {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            color: white;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        .medium {
+            background: #f0ad4e;
+        }
+        .high {
+            background: #d9534f;
+        }
+        small {
+            color: #666;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cybersecurity Incident Response Dashboard</h1>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Alerts</h3>
+            <p>{{ total_alerts }}</p>
+        </div>
+        <div class="card">
+            <h3>Port Scan Alerts</h3>
+            <p>{{ port_scan_count }}</p>
+        </div>
+        <div class="card">
+            <h3>SYN Flood Alerts</h3>
+            <p>{{ syn_flood_count }}</p>
+        </div>
+        <div class="card">
+            <h3>Blocked IPs</h3>
+            <p>{{ blocked_count }}</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <input type="text" id="targetInput" name="target" placeholder="Enter target IP" value="127.0.0.1">
+
+        <div class="button-row">
+            <form class="form-inline" action="/simulate_port_scan" method="post" onsubmit="copyTarget(this)">
+                <input type="hidden" name="target">
+                <button type="submit">Simulate Port Scan</button>
+            </form>
+
+            <form class="form-inline" action="/simulate_syn_flood" method="post" onsubmit="copyTarget(this)">
+                <input type="hidden" name="target">
+                <button type="submit" class="syn-btn">Simulate SYN Flood</button>
+            </form>
+
+            <form class="form-inline" action="/reset" method="post">
+                <button type="submit" class="reset-btn">Reset Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    {% if result %}
+    <div class="box">
+        <h2>Simulation Result</h2>
+        <p>{{ result }}</p>
+    </div>
+    {% endif %}
+
+    <div class="box">
+        <h2>Alerts</h2>
+        <ul>
+            {% for alert in alerts %}
+                <li>
+                    <span class="severity {{ alert.severity.lower() }}">{{ alert.severity }}</span>
+                    <strong>{{ alert.type }}</strong> - {{ alert.message }}
+                    <br>
+                    <small>{{ alert.time }}</small>
+                </li>
+            {% else %}
+                <li>No alerts yet</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="box">
+        <h2>Blocked IPs</h2>
+        <ul>
+            {% for ip in blocked_ips %}
+                <li>{{ ip }}</li>
+            {% else %}
+                <li>No blocked IPs</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="box">
+        <h2>Recent Logs</h2>
+        <ul>
+            {% for log in logs %}
+                <li>{{ log }}</li>
+            {% else %}
+                <li>No logs yet</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <script>
+        function copyTarget(form) {
+            form.target.value = document.getElementById("targetInput").value;
+        }
+    </script>
+</body>
+</html>
